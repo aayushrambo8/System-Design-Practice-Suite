@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101a24" />
+    <meta name="description" content="Hands-on system design practice, powered by deterministic Rust simulations." />
+    <title>System Design Practice Suite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <div class="app-frame" id="app">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="System Design Practice Suite home">
+          <span class="brand-mark"><span></span><span></span><span></span></span>
+          <span class="brand-copy"><strong>systems</strong><small>DESIGN PRACTICE</small></span>
+        </a>
+        <div class="sidebar-label">YOUR CURRICULUM <span>09</span></div>
+        <nav id="module-list" class="module-list" aria-label="Course modules">
+          <div class="loading-card">Loading your workspace…</div>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="overall-progress"><div><span>COURSE PROGRESS</span><strong id="progress-label">0%</strong></div><div class="progress-track"><i id="progress-fill"></i></div></div>
+          <button class="sync-entry" data-action="open-backup"><span class="sync-icon">↗</span><span><strong>Progress backup</strong><small>Export or restore a file</small></span><span class="sync-arrow">→</span></button>
+          <div class="sidebar-footnote"><span class="status-dot"></span> SAVED IN THIS BROWSER</div>
+        </div>
+      </aside>
+
+      <main class="main-area">
+        <header class="topbar">
+          <div class="mobile-brand"><span class="brand-mark"><span></span><span></span><span></span></span><strong>systems<span>/</span>practice</strong></div>
+          <div class="topbar-path"><span>LEARNING PATH</span><span class="path-slash">/</span><strong id="breadcrumb">Getting started</strong></div>
+          <div class="topbar-actions"><span class="engine-tag"><span></span> RUST SIM ENGINE</span><button class="top-sync" data-action="open-backup" aria-label="Open progress backup">↗ <span>Backup</span></button></div>
+        </header>
+        <div id="stage" class="stage"><div class="welcome-loading">Preparing the lab environment…</div></div>
+        <footer class="page-footer"><span>DESIGNED TO THINK IN SYSTEMS</span><span>SIMULATIONS ARE DETERMINISTIC <i>·</i> PROGRESS STAYS YOURS</span></footer>
+      </main>
+    </div>
+
+    <dialog id="backup-dialog" class="sync-dialog">
+      <form method="dialog" class="dialog-close-form"><button class="dialog-close" aria-label="Close progress backup">×</button></form>
+      <div class="dialog-kicker"><span>BROWSER-LOCAL PROGRESS</span><span class="lock-mark">⌑</span></div>
+      <h2>Keep your progress<br /><em>portable.</em></h2>
+      <p class="dialog-intro">Progress is stored in this browser and is not uploaded to a server. Export a backup file to move it to another browser or device.</p>
+      <div class="sync-notice"><span>i</span><p>Clearing browser data can erase progress. Imports are validated and merged with your current progress; they never replace it.</p></div>
+      <div class="backup-actions">
+        <button class="sync-now" data-action="export-progress" type="button"><span>Export backup</span><b>↓</b></button>
+        <button class="sync-now" data-action="import-progress" type="button"><span>Import backup</span><b>↑</b></button>
+      </div>
+      <input id="backup-file" type="file" accept="application/json,.json" hidden />
+      <div id="backup-status" class="sync-status" role="status" aria-live="polite"></div>
+      <div class="dialog-footnote"><span>LOCAL STORAGE</span><span>·</span><span>JSON BACKUP</span><span>·</span><span>NO AUTOMATIC CROSS-DEVICE SYNC</span></div>
+    </dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

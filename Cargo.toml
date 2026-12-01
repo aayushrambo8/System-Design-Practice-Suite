@@ -1,0 +1,32 @@
+[workspace]
+resolver = "2"
+members = ["crates/sim-core", "crates/sync-crypto", "crates/server"]
+
+[package]
+name = "practice-suite-vercel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "app"
+path = "api/app.rs"
+
+[dependencies]
+practice-server = { path = "crates/server" }
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
+tower = { version = "0.5", features = ["util"] }
+vercel_runtime = { version = "2.4", features = ["axum"] }
+
+[workspace.package]
+edition = "2021"
+license = "MIT"
+version = "0.1.0"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "sync", "fs"] }
+axum = { version = "0.8", features = ["json"] }
+tower-http = { version = "0.6", features = ["cors", "fs", "trace"] }
