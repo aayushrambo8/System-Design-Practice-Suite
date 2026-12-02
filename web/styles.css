@@ -1,16 +1,16 @@
 :root {
   color-scheme: light;
-  --primary: #171717;
-  --secondary: #6b7280;
+  --primary: #17212f;
+  --secondary: #465366;
   --tertiary: #ffffff;
-  --neutral: #fafafa;
+  --neutral: #eaf0f6;
   --surface: #ffffff;
-  --on-surface: #171717;
-  --border: #e5e7eb;
+  --on-surface: #17212f;
+  --border: #c8d2df;
   --accent: #000000;
   --error: #dc2626;
-  --sans: "Geist Sans", "Geist", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --mono: "Geist Mono", "SFMono-Regular", Consolas, monospace;
+  --sans: Helvetica, Arial, sans-serif;
+  --mono: Helvetica, Arial, sans-serif;
   font-family: var(--sans);
   background: var(--neutral);
   color: var(--on-surface);
@@ -19,7 +19,7 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; background: var(--surface); }
+body { margin: 0; min-width: 320px; background: #f3f6fa; font-size: 16px; }
 button, input { font: inherit; }
 button { cursor: pointer; color: inherit; }
 button:focus-visible, a:focus-visible, input:focus-visible {
@@ -96,7 +96,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   flex-direction: column;
   padding: 24px 16px 16px;
   border-right: 1px solid var(--border);
-  background: var(--neutral);
+  background: #e8edf4;
   overflow-y: auto;
 }
 .sidebar-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; padding: 0 8px 20px; }
@@ -159,7 +159,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .sidebar-footnote { display: flex; align-items: center; gap: 8px; margin: 4px 8px 0; color: var(--secondary); font: 400 10px/16px var(--mono); }
 .status-dot { width: 6px; height: 6px; flex: 0 0 auto; border-radius: 50%; background: var(--primary); }
 
-.main-area { display: flex; min-width: 0; flex-direction: column; }
+.main-area { display: flex; min-width: 0; flex-direction: column; background: #f3f6fa; }
 .topbar-path { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 40px; border-bottom: 1px solid var(--border); color: var(--secondary); font-size: 12px; }
 .topbar-path > span:first-child { font: 400 10px/16px var(--mono); letter-spacing: 0.04em; }
 .path-slash { color: #bdbdbd; }
@@ -183,12 +183,12 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 .lab-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: 24px; }
 .workspace-main { display: flex; min-width: 0; flex-direction: column; gap: 16px; }
 .context-panel { position: sticky; top: 136px; display: flex; min-width: 0; flex-direction: column; gap: 12px; }
-.panel { border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
-.flow-section { min-width: 0; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--neutral); }
+.panel { border: 1px solid #c5cfdb; border-radius: 12px; background: var(--surface); box-shadow: 0 4px 16px #17212f0d; }
+.flow-section { min-width: 0; padding: 18px; border: 1px solid #bdc9d8; border-radius: 12px; background: #e7edf5; }
 .section-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
 .section-kicker { color: var(--secondary); font: 500 11px/16px var(--mono); letter-spacing: 0.04em; }
 .diagram-caption { display: inline-flex; align-items: center; gap: 8px; color: var(--secondary); font: 400 11px/16px var(--mono); }
-.diagram-frame { position: relative; overflow: hidden; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.diagram-frame { position: relative; overflow: hidden; padding: 16px; border: 1px solid #c5cfdb; border-radius: 10px; background: var(--surface); }
 .diagram-axis, .flow-diagram, .diagram-legend { position: relative; z-index: 1; }
 .diagram-axis { display: flex; justify-content: space-between; margin-bottom: 12px; color: var(--secondary); font: 400 10px/16px var(--mono); }
 .flow-diagram { display: flex; align-items: center; gap: 12px; min-height: 112px; }
@@ -202,12 +202,13 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   justify-content: center;
   gap: 10px;
   padding: 12px;
-  border: 1px solid var(--border);
+  border: 1px solid #c5cfdb;
   border-radius: 8px;
-  background: var(--neutral);
+  background: #f7f9fc;
   color: var(--on-surface);
   font-size: 12px;
   font-weight: 500;
+  box-shadow: 0 2px 6px #17212f0a;
 }
 .flow-node-icon { display: grid; width: 24px; height: 24px; flex: 0 0 auto; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--primary); font: 400 11px/16px var(--mono); }
 .flow-node span:last-child { overflow: hidden; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; }
@@ -377,3 +378,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+.brand-copy small,.engine-tag,.eyebrow,.course-count,.module-number,.module-title,.module-count,.lab-nav-number,.lab-nav-title,.lab-nav-state,.progress-heading > span,.progress-heading strong,.overall-progress p,.sidebar-footnote,.topbar-path,.topbar-path > span:first-child,.page-footer,.lab-overline,.lab-number,.lesson-label,.lesson-tag,.section-kicker,.diagram-caption,.diagram-axis,.flow-node,.flow-node-icon,.diagram-legend,.panel-code,.result-state,.sla-copy,.metric-label,.metric-value small,.quality-copy,.quality-copy strong,.sla-targets span,.panel-subtitle,.control-value,.control-description,.range-bound,.solution-toggle small,.solution-body li,.solution-body li::before,.reference-config-heading,.reference-value,.reference-value strong,.lesson-review,.empty-error code,.dialog-kicker,.sync-notice > span,.sync-notice p,.sync-status,.dialog-footnote,.toast { font-family: var(--sans); font-size: 13px; line-height: 1.45; }
+.metric-card,.reference-config { border-color: #c5cfdb; background: #f0f4f8; }
