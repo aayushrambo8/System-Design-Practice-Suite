@@ -1,3 +1,31 @@
-/target/
+# Dependencies
 /node_modules/
+
+# Next.js
+/.next/
+/out/
+/.vercel/
+
+# Rust
+/target/
+
+# Test and coverage output
+/coverage/
+*.profraw
+
+# Local environment and data
 /.data/
+.env
+.env*.local
+*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor and OS files
+.DS_Store
+*.swp
+*.swo

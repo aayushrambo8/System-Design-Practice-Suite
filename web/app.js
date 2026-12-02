@@ -19,6 +19,7 @@ const progressStore = createProgressStore({
 
 let modules = [];
 let activeLab = null;
+let expandedModuleId = null;
 let config = {};
 let activeResult = null;
 let simulationTimer = null;
@@ -60,7 +61,9 @@ function renderProgress() {
   const percent = Math.round(completed / 27 * 100);
   const label = document.querySelector("#progress-label");
   const fill = document.querySelector("#progress-fill");
+  const completedLabel = document.querySelector("#completed-label");
   if (label) label.textContent = `${percent}%`;
+  if (completedLabel) completedLabel.textContent = completed;
   if (fill) fill.style.width = `${percent}%`;
   moduleList.querySelectorAll("[data-module]").forEach(button => {
     const module = modules.find(item => item.id === button.dataset.module);
@@ -78,9 +81,18 @@ function renderSidebar() {
   moduleList.innerHTML = modules.map((module, index) => {
     const finished = module.labs.filter(lab => labRecord(lab.id).completed).length;
     const selected = activeLab && activeLab.id.startsWith(`${module.id}-`);
-    return `<button class="module-button ${selected ? "active" : ""}" data-module="${escapeHtml(module.id)}" aria-current="${selected ? "page" : "false"}">
-      <span class="module-number">${String(index + 1).padStart(2, "0")}</span><span class="module-copy"><span class="module-title">${escapeHtml(module.title)}</span><span class="module-mini-track"><i style="width:${finished / 3 * 100}%"></i></span></span><span class="module-count">${finished}/3</span>
-    </button>`;
+    const expanded = module.id === expandedModuleId;
+    const labs = module.labs.map((lab, labIndex) => {
+      const current = activeLab?.id === lab.id;
+      const completed = labRecord(lab.id).completed;
+      return `<button class="lab-nav-item ${current ? "active" : ""} ${completed ? "complete" : ""}" data-lab-id="${escapeHtml(lab.id)}" aria-current="${current ? "page" : "false"}"><span class="lab-nav-number">${completed ? "✓" : String(labIndex + 1).padStart(2, "0")}</span><span class="lab-nav-title">${escapeHtml(lab.title)}</span><span class="lab-nav-state">${current ? "NOW" : ""}</span></button>`;
+    }).join("");
+    return `<section class="module-group">
+      <button class="module-button ${selected ? "active" : ""} ${expanded ? "expanded" : ""}" data-module="${escapeHtml(module.id)}" data-module-toggle="${escapeHtml(module.id)}" aria-expanded="${expanded}" aria-controls="module-labs-${escapeHtml(module.id)}" aria-current="${selected ? "location" : "false"}">
+        <span class="module-number">${String(index + 1).padStart(2, "0")}</span><span class="module-copy"><span class="module-title">${escapeHtml(module.title)}</span><span class="module-mini-track"><i style="width:${finished / 3 * 100}%"></i></span></span><span class="module-count">${finished}/3</span><span class="module-chevron" aria-hidden="true">${expanded ? "−" : "+"}</span>
+      </button>
+      <nav class="module-labs" id="module-labs-${escapeHtml(module.id)}" aria-label="${escapeHtml(module.title)} labs" ${expanded ? "" : "hidden"}>${labs}</nav>
+    </section>`;
   }).join("");
   renderProgress();
 }
@@ -118,14 +130,6 @@ function diagramMarkup() {
   return pieces.join("");
 }
 
-function labNavigationMarkup(module) {
-  return `<nav class="lab-navigation" aria-label="Labs in ${escapeHtml(module.title)}">${module.labs.map((lab, index) => {
-    const selected = lab.id === activeLab.id;
-    const completed = labRecord(lab.id).completed;
-    return `<button class="lab-nav-item ${selected ? "active" : ""} ${completed ? "complete" : ""}" data-lab-id="${escapeHtml(lab.id)}" aria-current="${selected ? "step" : "false"}"><span>${completed ? "✓" : String(index + 1).padStart(2, "0")}</span><strong>${escapeHtml(lab.title)}</strong></button>`;
-  }).join("")}</nav>`;
-}
-
 function solutionMarkup() {
   const record = labRecord(activeLab.id);
   const controls = activeLab.parameters.map(parameter => `<div class="reference-value"><span>${escapeHtml(parameter.label)}</span><strong>${formatNumber(activeLab.reference_config[parameter.key])} ${escapeHtml(parameter.unit === "on/off" ? (activeLab.reference_config[parameter.key] ? "ON" : "OFF") : parameter.unit)}</strong></div>`).join("");
@@ -146,29 +150,25 @@ function renderLab() {
   if (!activeLab) return;
   const moduleIndex = modules.findIndex(module => module.labs.some(lab => lab.id === activeLab.id));
   const module = modules[moduleIndex];
-  const currentLabNumber = Number(activeLab.id.slice(-1));
+  const currentLabNumber = module.labs.findIndex(lab => lab.id === activeLab.id) + 1;
   const completedLessons = new Set(progress.completed_lessons);
   const lessonTags = activeLab.lessons.map(lesson => `<span class="lesson-tag ${completedLessons.has(lesson) ? "done" : ""}">${escapeHtml(lesson)}</span>`).join("");
   const allLessonsReviewed = activeLab.lessons.every(lesson => completedLessons.has(lesson));
   document.querySelector("#breadcrumb").textContent = `${module.title} / Lab ${currentLabNumber}`;
   stage.innerHTML = `
-    <div class="lab-overline">MODULE ${String(moduleIndex + 1).padStart(2, "0")} &nbsp; / &nbsp; ${escapeHtml(module.title.toUpperCase())}</div>
-    <div class="lab-heading-row"><h1 class="lab-title">${escapeHtml(activeLab.title)}</h1><div class="lab-number"><strong>${activeLab.id.toUpperCase()}</strong> &nbsp;·&nbsp; 27</div></div>
-    ${labNavigationMarkup(module)}
-    <div class="lesson-tags">${lessonTags}</div>
+    <div class="lab-overline"><span>MODULE ${String(moduleIndex + 1).padStart(2, "0")}</span><span class="path-slash">/</span><span>${escapeHtml(module.title.toUpperCase())}</span><span class="lab-overline-spacer"></span><span>LAB ${String(currentLabNumber).padStart(2, "0")} OF 03</span></div>
+    <div class="lab-heading-row"><h1 class="lab-title">${escapeHtml(activeLab.title)}</h1><div class="lab-number"><strong>${activeLab.id.toUpperCase()}</strong></div></div>
     <p class="brief">${escapeHtml(activeLab.brief)}</p>
-    <section class="flow-section"><div class="section-top"><span class="section-kicker">SYSTEM FLOW</span><span class="diagram-caption">REQUEST → RESPONSE</span></div><div class="flow-diagram">${diagramMarkup()}</div></section>
+    <div class="lesson-tags"><span class="lesson-label">LESSONS IN THIS LAB</span>${lessonTags}</div>
     <div class="lab-layout">
-      <section class="panel sandbox">
-        <div class="panel-heading"><h2>Simulation sandbox</h2><span class="panel-code">DETERMINISTIC / RUST</span></div>
-        <p class="panel-subtitle">Adjust the architecture. Watch the system react in real time.</p>
-        <div class="controls">${activeLab.parameters.map(controlMarkup).join("")}</div>
-        <div class="sandbox-actions"><button class="primary-button" data-action="run">Run simulation&nbsp; →</button><button class="secondary-button" data-action="reset">Reset lab</button></div>
-      </section>
-      <div class="result-stack">
+      <section class="workspace-main" aria-label="Lab simulation workspace">
+        <section class="flow-section">
+          <div class="section-top"><span class="section-kicker">ARCHITECTURE MAP</span><span class="diagram-caption">LIVE REQUEST PATH <i class="status-dot"></i></span></div>
+          <div class="diagram-frame"><div class="diagram-axis"><span>CLIENT</span><span>YOUR SYSTEM</span><span>DATA / OUTPUT</span></div><div class="flow-diagram">${diagramMarkup()}</div><div class="diagram-legend"><span><i class="legend-request"></i> request flow</span><span><i class="legend-service"></i> system component</span><span class="diagram-id">${activeLab.id.toUpperCase()} / TOPOLOGY</span></div></div>
+        </section>
         <section class="panel results-panel">
-          <div class="panel-heading"><h2>Live system signals</h2><span class="result-state" id="result-state"><i></i><span>SIMULATING</span></span></div>
-          <p class="sla-copy">Target · ≥ ${formatNumber(activeLab.sla.min_qps)} QPS &nbsp;·&nbsp; p99 ≤ ${formatNumber(activeLab.sla.max_p99_ms)} ms &nbsp;·&nbsp; errors ≤ ${formatNumber(activeLab.sla.max_error_percent, 1)}%</p>
+          <div class="panel-heading"><div><span class="section-kicker">SYSTEM TELEMETRY</span><h2>Live system signals</h2></div><span class="result-state" id="result-state"><i></i><span>SIMULATING</span></span></div>
+          <p class="sla-copy">SLA target · ≥ ${formatNumber(activeLab.sla.min_qps)} QPS &nbsp;·&nbsp; p99 ≤ ${formatNumber(activeLab.sla.max_p99_ms)} ms &nbsp;·&nbsp; errors ≤ ${formatNumber(activeLab.sla.max_error_percent, 1)}%</p>
           <div class="metrics-grid">
             <div class="metric-card"><div class="metric-label">THROUGHPUT <span>QPS</span></div><div class="metric-value" id="metric-qps">—</div><div class="metric-meter"><i id="meter-qps"></i></div></div>
             <div class="metric-card"><div class="metric-label">P50 LATENCY <span>MS</span></div><div class="metric-value" id="metric-p50">—</div><div class="metric-meter"><i id="meter-p50"></i></div></div>
@@ -178,10 +178,18 @@ function renderLab() {
           <div class="quality-row"><span class="quality-copy">Architecture score &nbsp;<strong id="metric-quality">—</strong></span><span class="quality-track"><i id="meter-quality"></i></span></div>
           <div class="sla-targets"><span>QPS <strong>≥ ${formatNumber(activeLab.sla.min_qps)}</strong></span><span>P99 <strong>≤ ${formatNumber(activeLab.sla.max_p99_ms)} ms</strong></span><span>ERRORS <strong>≤ ${formatNumber(activeLab.sla.max_error_percent, 1)}%</strong></span></div>
         </section>
+      </section>
+      <aside class="context-panel" aria-label="Lab controls and solution">
+        <section class="panel sandbox">
+          <div class="panel-heading"><div><span class="section-kicker">TUNE THE SYSTEM</span><h2>Sandbox controls</h2></div><span class="panel-code">RUST</span></div>
+          <p class="panel-subtitle">Change a parameter to rerun the deterministic simulation.</p>
+          <div class="controls">${activeLab.parameters.map(controlMarkup).join("")}</div>
+          <div class="sandbox-actions"><button class="primary-button" data-action="run">Run simulation&nbsp; →</button><button class="secondary-button" data-action="reset">Reset</button></div>
+        </section>
         ${solutionMarkup()}
-      </div>
-    </div>
-    <button class="lesson-review ${allLessonsReviewed ? "is-done" : ""}" data-action="review-lessons">${allLessonsReviewed ? "✓" : "○"} &nbsp; ${allLessonsReviewed ? "Lessons marked as reviewed" : "Mark linked lessons as reviewed"}</button>`;
+        <button class="lesson-review ${allLessonsReviewed ? "is-done" : ""}" data-action="review-lessons">${allLessonsReviewed ? "✓" : "○"} &nbsp; ${allLessonsReviewed ? "Lessons reviewed" : "Mark lessons reviewed"}</button>
+      </aside>
+    </div>`;
   renderSidebar();
   if (activeResult) updateMetrics(activeResult);
   else simulate(false);
@@ -253,6 +261,7 @@ async function simulate(countAttempt = false) {
 
 function chooseLab(lab) {
   activeLab = lab;
+  expandedModuleId = modules.find(module => module.labs.some(item => item.id === lab.id))?.id ?? null;
   activeResult = null;
   const saved = labRecord(lab.id).saved_config;
   config = { ...(saved || lab.initial_config) };
@@ -321,16 +330,16 @@ async function readProgressBackup(event) {
 }
 
 function handleClick(event) {
-  const button = event.target.closest("button[data-action], button[data-module], button[data-lab-id]");
+  const button = event.target.closest("button[data-action], button[data-module-toggle], button[data-lab-id]");
   if (!button) return;
   if (button.dataset.labId) {
     const lab = modules.flatMap(module => module.labs).find(item => item.id === button.dataset.labId);
     if (lab) chooseLab(lab);
     return;
   }
-  if (button.dataset.module) {
-    const module = modules.find(item => item.id === button.dataset.module);
-    if (module) chooseLab(module.labs[0]);
+  if (button.dataset.moduleToggle) {
+    expandedModuleId = expandedModuleId === button.dataset.moduleToggle ? null : button.dataset.moduleToggle;
+    renderSidebar();
     return;
   }
   switch (button.dataset.action) {
@@ -373,6 +382,7 @@ async function boot() {
     if (!response.ok) throw new Error("Curriculum API returned an error.");
     modules = await response.json();
     activeLab = modules[0]?.labs[0] || null;
+    expandedModuleId = modules[0]?.id || null;
     renderSidebar();
     renderLab();
     if (!progressStorageAvailable) flash("Browser storage is unavailable; progress may not persist.");

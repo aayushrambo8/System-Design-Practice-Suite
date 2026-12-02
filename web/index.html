@@ -3,41 +3,45 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#101a24" />
+    <meta name="theme-color" content="#ffffff" />
     <meta name="description" content="Hands-on system design practice, powered by deterministic Rust simulations." />
     <title>System Design Practice Suite</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23171717'/%3E%3Cpath d='M7 24h5V14H7zm7 0h5V10h-5zm7 0h5V6h-5z' fill='%23ffffff'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="/styles.css" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="System Design Practice Suite home">
+        <span class="brand-mark"><span></span><span></span><span></span></span>
+        <span class="brand-copy"><strong>System Design</strong><small>PRACTICE SUITE</small></span>
+      </a>
+      <nav class="primary-nav" aria-label="Primary navigation"><a href="#practice" aria-current="page">Practice</a></nav>
+      <div class="topbar-actions">
+        <span class="engine-tag"><span></span> RUST SIM ENGINE</span>
+        <button class="top-sync" data-action="open-backup" aria-label="Open progress backup">↗ <span>Backup</span></button>
+      </div>
+    </header>
+
     <div class="app-frame" id="app">
-      <aside class="sidebar">
-        <a class="brand" href="/" aria-label="System Design Practice Suite home">
-          <span class="brand-mark"><span></span><span></span><span></span></span>
-          <span class="brand-copy"><strong>systems</strong><small>DESIGN PRACTICE</small></span>
-        </a>
-        <div class="sidebar-label">YOUR CURRICULUM <span>09</span></div>
+      <aside class="sidebar" aria-label="Course">
+        <div class="sidebar-heading"><div><span class="eyebrow">YOUR COURSE</span><h2>Practice path</h2></div><span class="course-count">27 labs</span></div>
         <nav id="module-list" class="module-list" aria-label="Course modules">
           <div class="loading-card">Loading your workspace…</div>
         </nav>
         <div class="sidebar-footer">
-          <div class="overall-progress"><div><span>COURSE PROGRESS</span><strong id="progress-label">0%</strong></div><div class="progress-track"><i id="progress-fill"></i></div></div>
-          <button class="sync-entry" data-action="open-backup"><span class="sync-icon">↗</span><span><strong>Progress backup</strong><small>Export or restore a file</small></span><span class="sync-arrow">→</span></button>
+          <div class="overall-progress"><div class="progress-heading"><span>COURSE PROGRESS</span><strong id="progress-label">0%</strong></div><div class="progress-track"><i id="progress-fill"></i></div><p><span id="completed-label">0</span> of 27 labs complete</p></div>
           <div class="sidebar-footnote"><span class="status-dot"></span> SAVED IN THIS BROWSER</div>
         </div>
       </aside>
 
-      <main class="main-area">
-        <header class="topbar">
-          <div class="mobile-brand"><span class="brand-mark"><span></span><span></span><span></span></span><strong>systems<span>/</span>practice</strong></div>
-          <div class="topbar-path"><span>LEARNING PATH</span><span class="path-slash">/</span><strong id="breadcrumb">Getting started</strong></div>
-          <div class="topbar-actions"><span class="engine-tag"><span></span> RUST SIM ENGINE</span><button class="top-sync" data-action="open-backup" aria-label="Open progress backup">↗ <span>Backup</span></button></div>
-        </header>
+      <main class="main-area" id="practice">
+        <div class="topbar-path"><span>LEARNING PATH</span><span class="path-slash">/</span><strong id="breadcrumb">Getting started</strong></div>
         <div id="stage" class="stage"><div class="welcome-loading">Preparing the lab environment…</div></div>
-        <footer class="page-footer"><span>DESIGNED TO THINK IN SYSTEMS</span><span>SIMULATIONS ARE DETERMINISTIC <i>·</i> PROGRESS STAYS YOURS</span></footer>
+        <footer class="page-footer"><span>DESIGNED TO THINK IN SYSTEMS</span><span>DETERMINISTIC SIMULATIONS <i>·</i> PROGRESS STAYS YOURS</span></footer>
       </main>
     </div>
 
